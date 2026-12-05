@@ -42,6 +42,7 @@ final class RoomService
         private readonly SettingsService $settings,
         private readonly AuditService $audit,
         private readonly NotificationService $notifications,
+        private readonly \App\Modules\Uploads\FileService $files,
     ) {
     }
 
@@ -71,6 +72,9 @@ final class RoomService
         $payout = PayoutConfigValidator::validate($model, $merged['payout_config'] ?? [], $format, $isPaid);
         $refund = PayoutConfigValidator::refundPolicy($merged['refund_policy'] ?? null, (array) $this->settings->get('rooms.default_refund_policy'));
 
+        if (!empty($merged['image_file_id']) && ($merged['image_file_id'] !== ($existing['image_file_id'] ?? null))) {
+            $this->files->assertPublicImage($merged['image_file_id']);
+        }
         $startMode = $merged['start_mode'] ?? 'manual';
         $startAt = $merged['start_at'] ?? null;
         $deadline = $merged['registration_deadline'] ?? null;
@@ -196,6 +200,9 @@ final class RoomService
                 }
             } else {
                 $cols = array_intersect_key($input, array_flip(self::SAFE_FIELDS));
+                if (!empty($cols['image_file_id'])) {
+                    $this->files->assertPublicImage($cols['image_file_id']);
+                }
             }
             $cols['updated_by'] = $actor->id;
             $cols['updated_at'] = Clock::db();

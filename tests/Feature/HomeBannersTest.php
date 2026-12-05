@@ -40,9 +40,9 @@ final class HomeBannersTest extends TestCase
     {
         $u = $this->createUser(['score' => 150]);
         $depositor = $this->createUser(['display_name' => 'Mohammad']);
-        $d = $this->app->get(\App\Modules\Deposits\DepositService::class)->create((int) $depositor['id'], ['amount' => 50000, 'transfer_reference' => 'HOME-1', 'receipt_file_id' => \App\Support\Uuid::v4()]);
+        $d = $this->app->get(\App\Modules\Deposits\DepositService::class)->create((int) $depositor['id'], ['amount' => 50000, 'transfer_reference' => 'HOME-1', 'receipt_file_id' => $this->receipt($depositor)]);
         $this->app->get(\App\Modules\Deposits\DepositService::class)->approve($this->staffContext(), $d['id']);
-        $this->app->get(\App\Modules\Deposits\DepositService::class)->create((int) $depositor['id'], ['amount' => 70000, 'transfer_reference' => 'HOME-2', 'receipt_file_id' => \App\Support\Uuid::v4()]);
+        $this->app->get(\App\Modules\Deposits\DepositService::class)->create((int) $depositor['id'], ['amount' => 70000, 'transfer_reference' => 'HOME-2', 'receipt_file_id' => $this->receipt($depositor)]);
         $br = $this->makeRoom(['game_type' => 'battle_royale', 'team_format' => 'squad', 'player_capacity' => 40]);
         $mp = $this->makeRoom(['game_type' => 'multiplayer', 'team_format' => 'duo', 'player_capacity' => 10]);
         $this->app->get(\App\Modules\Rooms\RoomRegistrationService::class)->registerSolo((int) $u['id'], $mp['id'], null, null);

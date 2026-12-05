@@ -14,7 +14,7 @@ final class DepositsWithdrawalsTest extends TestCase
 
     private function deposit(array $u, int $amount, string $ref): array
     {
-        $r = $this->call('POST', '/api/v1/deposits', ['amount' => $amount, 'transfer_reference' => $ref, 'receipt_file_id' => Uuid::v4(), 'source_card_last4' => '1234'], $this->userToken($u), $this->idem());
+        $r = $this->call('POST', '/api/v1/deposits', ['amount' => $amount, 'transfer_reference' => $ref, 'receipt_file_id' => $this->receipt($u), 'source_card_last4' => '1234'], $this->userToken($u), $this->idem());
         $this->assertStatus(201, $r);
         return $this->json($r)['data'];
     }
@@ -26,7 +26,7 @@ final class DepositsWithdrawalsTest extends TestCase
         $this->assertSame('pending', $d['status']);
         $this->assertSame(0, $this->available($u), 'no credit before approval');
         // duplicate reference rejected
-        $dup = $this->call('POST', '/api/v1/deposits', ['amount' => 50000, 'transfer_reference' => 'trx-1001', 'receipt_file_id' => Uuid::v4()], $this->userToken($u), $this->idem());
+        $dup = $this->call('POST', '/api/v1/deposits', ['amount' => 50000, 'transfer_reference' => 'trx-1001', 'receipt_file_id' => $this->receipt($u)], $this->userToken($u), $this->idem());
         $this->assertStatus(409, $dup);
         [, $fin] = $this->createAdmin(['deposits.review']);
         [, $none] = $this->createAdmin(['users.view']);
@@ -56,10 +56,10 @@ final class DepositsWithdrawalsTest extends TestCase
     public function testDepositAmountLimitsAndModuleSwitch(): void
     {
         $u = $this->createUser();
-        $r = $this->call('POST', '/api/v1/deposits', ['amount' => 100, 'transfer_reference' => 'X-1234', 'receipt_file_id' => Uuid::v4()], $this->userToken($u), $this->idem());
+        $r = $this->call('POST', '/api/v1/deposits', ['amount' => 100, 'transfer_reference' => 'X-1234', 'receipt_file_id' => $this->receipt($u)], $this->userToken($u), $this->idem());
         $this->assertStatus(422, $r);
         $this->setting('modules', ['deposits' => false]);
-        $this->assertStatus(503, $this->call('POST', '/api/v1/deposits', ['amount' => 20000, 'transfer_reference' => 'X-1235', 'receipt_file_id' => Uuid::v4()], $this->userToken($u), $this->idem()));
+        $this->assertStatus(503, $this->call('POST', '/api/v1/deposits', ['amount' => 20000, 'transfer_reference' => 'X-1235', 'receipt_file_id' => $this->receipt($u)], $this->userToken($u), $this->idem()));
     }
 
     public function testWithdrawalMinimumRulesAreSeparate(): void

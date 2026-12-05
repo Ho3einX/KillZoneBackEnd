@@ -140,4 +140,25 @@ trait Factory
         $this->assertTrue($rec['ok'], 'ledger/wallet reconciliation failed: ' . json_encode($rec));
         $this->assertSame(0, (int) $this->db->value('SELECT COALESCE(SUM(amount),0) FROM ledger_entries'), 'global ledger must sum to zero');
     }
+
+    /** Upload a real (random-pixel) PNG through FileService for the given account. */
+    protected function imageFile(string $accountType, int $accountId, string $purpose, array $perms = []): string
+    {
+        $img = imagecreatetruecolor(8, 8);
+        imagefilledrectangle($img, 0, 0, 7, 7, imagecolorallocate($img, random_int(0, 255), random_int(0, 255), random_int(0, 255)));
+        imagesetpixel($img, random_int(0, 7), random_int(0, 7), imagecolorallocate($img, random_int(0, 255), random_int(0, 255), random_int(0, 255)));
+        $tmp = tempnam(sys_get_temp_dir(), 'kzimg');
+        imagepng($img, $tmp);
+        imagedestroy($img);
+        $type = $accountType === 'user' ? 'user' : ($accountType === 'owner' ? 'owner' : 'admin');
+        $ctx = new \App\Core\AuthContext($type, $accountId, 'test', [], $perms, \App\Core\Clock::db());
+        $f = $this->app->get(\App\Modules\Uploads\FileService::class)->upload($ctx, $purpose, ['tmp_name' => $tmp, 'error' => UPLOAD_ERR_OK, 'size' => filesize($tmp), 'name' => 'x.png']);
+        @unlink($tmp);
+        return $f['id'];
+    }
+
+    protected function receipt(array $user): string
+    {
+        return $this->imageFile('user', (int) $user['id'], 'receipt');
+    }
 }

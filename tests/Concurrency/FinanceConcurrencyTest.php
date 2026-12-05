@@ -15,7 +15,7 @@ final class FinanceConcurrencyTest extends TestCase
     public function testConcurrentDepositApprovalCreditsExactlyOnce(): void
     {
         $u = $this->createUser();
-        $d = $this->app->get(\App\Modules\Deposits\DepositService::class)->create((int) $u['id'], ['amount' => 40000, 'transfer_reference' => 'PAR-1', 'receipt_file_id' => \App\Support\Uuid::v4()]);
+        $d = $this->app->get(\App\Modules\Deposits\DepositService::class)->create((int) $u['id'], ['amount' => 40000, 'transfer_reference' => 'PAR-1', 'receipt_file_id' => $this->receipt($u)]);
         [$owner] = $this->createOwner();
         $results = $this->parallel(array_fill(0, 6, ['deposit_approve', ['admin_id' => (int) $owner['id'], 'deposit' => $d['id']]]));
         $this->assertCount(1, array_filter($results, fn ($r) => $r['ok']), json_encode($results));

@@ -22,8 +22,12 @@ use App\Support\Uuid;
  */
 final class BannerService
 {
-    public function __construct(private readonly Database $db, private readonly SettingsService $settings, private readonly AuditService $audit)
-    {
+    public function __construct(
+        private readonly Database $db,
+        private readonly SettingsService $settings,
+        private readonly AuditService $audit,
+        private readonly \App\Modules\Uploads\FileService $files,
+    ) {
     }
 
     public function validateAction(string $type, ?string $value): ?string
@@ -89,6 +93,9 @@ final class BannerService
     {
         $type = $v['action_type'] ?? 'none';
         $value = $this->validateAction($type, $v['action_value'] ?? null);
+        if (!empty($v['image_file_id'])) {
+            $this->files->assertPublicImage($v['image_file_id']);
+        }
         $now = Clock::db();
         $id = $this->db->insert('banners', [
             'public_id' => Uuid::v4(), 'title' => $v['title'], 'description' => $v['description'] ?? null, 'image_file_id' => $v['image_file_id'] ?? null,
@@ -106,6 +113,9 @@ final class BannerService
             $type = $v['action_type'] ?? $b['action_type'];
             $v['action_type'] = $type;
             $v['action_value'] = $this->validateAction($type, $v['action_value'] ?? $b['action_value']);
+        }
+        if (!empty($v['image_file_id'])) {
+            $this->files->assertPublicImage($v['image_file_id']);
         }
         if (isset($v['active'])) {
             $v['active'] = $v['active'] ? 1 : 0;

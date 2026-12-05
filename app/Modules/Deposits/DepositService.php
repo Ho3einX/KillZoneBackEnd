@@ -67,7 +67,7 @@ final class DepositService
         $receiptHash = null;
         if (!empty($v['receipt_file_id']) && class_exists(\App\Modules\Uploads\FileService::class)) {
             $file = $this->container->get(\App\Modules\Uploads\FileService::class)->assertOwnedFile($v['receipt_file_id'], 'user', $userId, 'receipt');
-            $receiptHash = $file['sha256'];
+            $receiptHash = $file['original_sha256'];
         }
         $ref = strtoupper(preg_replace('/\s+/', '', $v['transfer_reference']) ?? '');
         return $this->db->transaction(function () use ($userId, $v, $ref, $receiptHash) {
