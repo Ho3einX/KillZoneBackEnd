@@ -1,0 +1,6 @@
+# storage/ must never be web accessible
+Require all denied
+Options -Indexes
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>

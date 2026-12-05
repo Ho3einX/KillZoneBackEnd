@@ -1,0 +1,17 @@
+# Fallback for hosts where the document root cannot point to public/.
+# Routes every request into public/ and denies direct access to source,
+# configuration, vendor, storage, database, logs, backups and private uploads.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|bootstrap|config|cron|bin|database|docs|storage|tests|vendor)(/|$) - [F,L]
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^(composer\.(json|lock)|config(\.example)?\.php|phpunit\.xml(\.dist)?|README\.md|api\.md)$ - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^(\.env|config\.php|composer\.(json|lock))$">
+    Require all denied
+</FilesMatch>
