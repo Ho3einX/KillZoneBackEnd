@@ -115,9 +115,14 @@ final class ResultValidator
                 }
                 $out['awards'][] = ['code' => $a['code'], 'user_id' => $uid($a['user_id'] ?? null)];
             }
+        }
+        // Team-result score changes (per team slot; in solo rooms a slot is one player).
+        if ($mode !== 'individual') {
             foreach ((array) ($payload['team_score_deltas'] ?? []) as $d) {
                 $out['team_score_deltas'][] = ['slot_number' => $slot($d['slot_number'] ?? null), 'score_delta' => $delta($d['score_delta'] ?? null)];
             }
+        } elseif (!empty($payload['team_score_deltas'])) {
+            throw ValidationException::field('team_score_deltas', 'validation.unknown_field');
         }
 
         foreach ((array) ($payload['players'] ?? []) as $p) {
@@ -134,7 +139,7 @@ final class ResultValidator
                 throw ValidationException::field('prize', 'validation.unknown_field');
             }
             if (array_key_exists('score_delta', $p)) {
-                if ($mode === 'team') {
+                if ($mode !== 'individual') {
                     // Independent per-player score changes are only for small rooms (<= 3 teams).
                     if (count($slotsInPlay) > 3) {
                         throw ApiException::unprocessable('results.too_many_teams_for_individual');
