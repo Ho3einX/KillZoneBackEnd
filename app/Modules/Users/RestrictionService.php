@@ -49,7 +49,7 @@ final class RestrictionService
             throw new \App\Core\ValidationException(['type' => [__('users.restriction_type_invalid')]]);
         }
         if ($endsAt !== null && $endsAt <= Clock::db()) {
-            throw \App\Core\ValidationException::field('ends_at', 'validation.after', ['other' => 'اکنون']);
+            throw \App\Core\ValidationException::field('ends_at', 'validation.after', ['other' => __('common.now')]);
         }
         return $this->db->transaction(function () use ($userId, $type, $reason, $endsAt, $adminId, $startsAt) {
             $this->db->one('SELECT id FROM users WHERE id = ? FOR UPDATE', [$userId]);

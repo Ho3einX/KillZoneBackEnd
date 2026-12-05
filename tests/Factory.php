@@ -88,4 +88,30 @@ trait Factory
         }
         return $this->createAdmin([], ['is_owner' => 1, 'owner_flag' => 1, 'role_id' => null, 'username' => 'owner', 'email' => 'owner@example.com', 'password' => 'OwnerPass12345']);
     }
+
+    protected function staffContext(): \App\Core\AuthContext
+    {
+        [$owner] = $this->createOwner();
+        return new \App\Core\AuthContext('owner', (int) $owner['id'], 'test-session', $owner, [], \App\Core\Clock::db());
+    }
+
+    /** Create (and by default publish) a room through the real service. */
+    protected function makeRoom(array $o = [], bool $publish = true): array
+    {
+        $cfg = array_merge([
+            'game_type' => 'battle_royale',
+            'team_format' => 'solo',
+            'player_capacity' => 10,
+            'entry_fee' => 0,
+            'payout_model' => 'none',
+            'start_mode' => 'manual',
+            'description' => 'Test room',
+        ], $o);
+        return $this->app->get(\App\Modules\Rooms\RoomService::class)->create($this->staffContext(), $cfg, $publish);
+    }
+
+    protected function roomRow(string $publicId): array
+    {
+        return $this->db->one('SELECT * FROM rooms WHERE public_id = ?', [$publicId]);
+    }
 }
