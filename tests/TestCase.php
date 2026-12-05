@@ -84,7 +84,11 @@ abstract class TestCase extends BaseTestCase
         $server = $server + ['REMOTE_ADDR' => '203.0.113.10'];
         $req = new Request(strtoupper($method), $path, $query, $method === 'GET' ? [] : $body, $h, $files, $server, $raw);
         $this->app->get(SettingsService::class)->flush();
-        return $this->app->handle($req);
+        $res = $this->app->handle($req);
+        if (getenv('KZ_DOCS_CAPTURE')) {
+            DocsCapture::record($this->app, strtoupper($method), $path, $method === 'GET' ? $query : $body, $res);
+        }
+        return $res;
     }
 
     protected function json(Response $r): array
