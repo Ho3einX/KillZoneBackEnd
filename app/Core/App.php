@@ -29,7 +29,6 @@ final class App
         'module' => \App\Middleware\ModuleMiddleware::class,
         'maintenance' => \App\Middleware\MaintenanceMiddleware::class,
         'idem' => \App\Middleware\IdempotencyMiddleware::class,
-        'pwchange' => \App\Middleware\PasswordChangeMiddleware::class,
     ];
 
     public function __construct(public readonly Config $config)
