@@ -36,6 +36,7 @@ final class App
         $this->container = new Container();
         $c = $this->container;
         $c->set(Config::class, $config);
+        $c->set(Container::class, $c);
         $c->set(self::class, $this);
         $c->set(RequestContext::class, new RequestContext());
         $c->factory(Database::class, fn () => new Database($config->get('db', [])));
