@@ -114,4 +114,30 @@ trait Factory
     {
         return $this->db->one('SELECT * FROM rooms WHERE public_id = ?', [$publicId]);
     }
+
+    /** Credit a user's wallet through a real balanced deposit journal. */
+    protected function fund(array $user, int $amount): void
+    {
+        $this->app->get(\App\Modules\Wallet\LedgerService::class)->post('deposit', [
+            ['account' => 'user_available', 'account_id' => (int) $user['id'], 'amount' => $amount, 'entry_type' => 'deposit'],
+            ['account' => 'external', 'account_id' => 0, 'amount' => -$amount, 'entry_type' => 'deposit'],
+        ], ['reference_type' => 'test', 'reference_id' => 0, 'description_key' => 'wallet.desc.deposit']);
+    }
+
+    protected function available(array $user): int
+    {
+        return (int) ($this->db->value('SELECT available FROM wallets WHERE user_id = ?', [$user['id']]) ?? 0);
+    }
+
+    protected function reserved(array $user): int
+    {
+        return (int) ($this->db->value('SELECT reserved FROM wallets WHERE user_id = ?', [$user['id']]) ?? 0);
+    }
+
+    protected function assertLedgerConsistent(): void
+    {
+        $rec = $this->app->get(\App\Modules\Wallet\WalletService::class)->reconcile();
+        $this->assertTrue($rec['ok'], 'ledger/wallet reconciliation failed: ' . json_encode($rec));
+        $this->assertSame(0, (int) $this->db->value('SELECT COALESCE(SUM(amount),0) FROM ledger_entries'), 'global ledger must sum to zero');
+    }
 }
