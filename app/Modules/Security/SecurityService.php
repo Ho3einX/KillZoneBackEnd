@@ -19,6 +19,7 @@ final class SecurityService
         private readonly Database $db,
         private readonly RequestContext $ctx,
         private readonly Logger $logger,
+        private readonly \App\Services\SettingsService $settings,
     ) {
     }
 
@@ -54,5 +55,52 @@ final class SecurityService
             'reason' => $reason,
             'created_at' => Clock::db(),
         ]);
+        if (!$success) {
+            $this->evaluateAutoBlock($this->ctx->ip);
+        }
+    }
+
+    /**
+     * Risk-aware temporary auto-block: requires BOTH a high failure count and
+     * failures across several distinct identifiers within the window, so a
+     * shared NAT with a few failed logins is not blocked. Blocks are always
+     * temporary and escalate (doubling) on repeat offences, capped.
+     */
+    public function evaluateAutoBlock(string $ip): bool
+    {
+        if (!$this->settings->bool('ip_protection.auto_block_enabled') || $ip === '0.0.0.0') {
+            return false;
+        }
+        $window = $this->settings->int('ip_protection.window_seconds');
+        $since = Clock::dbOffset("-{$window} seconds");
+        $row = $this->db->one(
+            'SELECT COUNT(*) c, COUNT(DISTINCT identifier) d FROM login_attempts WHERE ip = ? AND success = 0 AND created_at > ?',
+            [$ip, $since]
+        );
+        if ((int) $row['c'] < $this->settings->int('ip_protection.failure_threshold')
+            || (int) $row['d'] < $this->settings->int('ip_protection.distinct_identifier_threshold')) {
+            return false;
+        }
+        $active = $this->db->value(
+            'SELECT 1 FROM ip_blocks WHERE ip = ? AND unblocked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)',
+            [$ip, Clock::db()]
+        );
+        if ($active) {
+            return false;
+        }
+        $prior = (int) $this->db->value("SELECT COUNT(*) FROM ip_blocks WHERE ip = ? AND source = 'auto' AND created_at > ?", [$ip, Clock::dbOffset('-24 hours')]);
+        $minutes = min(
+            $this->settings->int('ip_protection.block_minutes') * (2 ** min(6, $prior)),
+            $this->settings->int('ip_protection.max_block_minutes')
+        );
+        $this->db->insert('ip_blocks', [
+            'ip' => $ip,
+            'reason' => 'auto: ' . (int) $row['c'] . ' failed auth attempts across ' . (int) $row['d'] . ' identifiers',
+            'source' => 'auto',
+            'expires_at' => Clock::dbOffset("+{$minutes} minutes"),
+            'created_at' => Clock::db(),
+        ]);
+        $this->event('ip_auto_blocked', 'critical', null, null, ['ip' => $ip, 'minutes' => $minutes, 'failures' => (int) $row['c']]);
+        return true;
     }
 }
