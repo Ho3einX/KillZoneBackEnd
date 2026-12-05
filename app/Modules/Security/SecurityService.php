@@ -20,6 +20,7 @@ final class SecurityService
         private readonly RequestContext $ctx,
         private readonly Logger $logger,
         private readonly \App\Services\SettingsService $settings,
+        private readonly \App\Modules\Notifications\NotificationService $notifications,
     ) {
     }
 
@@ -39,6 +40,25 @@ final class SecurityService
         ]);
         if ($severity !== 'info') {
             $this->logger->warning('security_event', ['type' => $type, 'account_type' => $accountType, 'account_id' => $accountId]);
+        }
+        if ($severity === 'critical') {
+            $this->surfaceToOwner($type);
+        }
+    }
+
+    /** Surface critical events to the Owner (in-app), at most once per type per 10 minutes. */
+    private function surfaceToOwner(string $type): void
+    {
+        $ownerId = $this->db->value('SELECT id FROM admins WHERE is_owner = 1 LIMIT 1');
+        if (!$ownerId) {
+            return;
+        }
+        $recent = $this->db->value(
+            "SELECT 1 FROM notifications WHERE recipient_type = 'admin' AND recipient_id = ? AND type = 'security_alert' AND data_json = ? AND created_at > ?",
+            [$ownerId, json_encode(['event' => $type]), Clock::dbOffset('-10 minutes')]
+        );
+        if (!$recent) {
+            $this->notifications->create('admin', (int) $ownerId, 'security_alert', ['detail' => \App\Core\Lang::get('security.critical_event', ['type' => $type])], null, null, ['event' => $type]);
         }
     }
 
