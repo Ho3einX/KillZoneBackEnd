@@ -220,6 +220,20 @@ Shared-hosting limits to plan for:
 - MySQL connection limits per account: keep `max_user_connections` in mind if you run a large tournament.
 - Shared IPs can be blacklisted for mail. Use a reputable SMTP provider if OTP delivery suffers.
 
+## 9.1 Publishing an app update (in-app updater)
+
+The Android app asks `GET /api/v1/app/update?platform=android&build=<versionCode>` at launch and whenever it returns to the foreground. To ship a new version:
+
+1. Raise `version:` in the app's `pubspec.yaml` (e.g. `1.4.0+14`; the number after `+` is the build number / Android `versionCode`) and build a **release APK signed with the same keystore as the installed app**. Android only installs an update over the existing app (keeping the user's data and sign-in) when the signature matches and the `versionCode` is higher.
+2. Upload the APK somewhere served over **https** (a folder in `public_html`, an object store or a CDN). Note its size in bytes and its SHA-256 (`sha256sum killzone.apk`).
+3. As the Owner (or an Admin with `app_releases.manage`), `POST /api/v1/admin/app-releases` with `version_name`, `build_number`, `release_notes`, `download_url`, and preferably `file_size` and `sha256`. The app refuses a download whose SHA-256 does not match.
+4. Decide whether it is mandatory:
+   - `is_mandatory: true` forces everyone on an older build to install it before they can use the app;
+   - `min_supported_build: N` forces only builds below `N` to update (others see an optional update they can postpone).
+5. `published: false` saves a draft clients do not see; publish later with `PATCH /api/v1/admin/app-releases/{id}` and `{"published": true}`. `DELETE` archives a release.
+
+The update check is public and keeps working during maintenance, so an outdated client always learns it must update.
+
 ## 10. Backup and restore
 
 What must be backed up together:

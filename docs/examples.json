@@ -7270,5 +7270,137 @@
             "errors": null,
             "request_id": "5351b7f0f4ca9ca6-a8e4beb6"
         }
+    },
+    "DELETE /api/v1/admin/app-releases/{id}": {
+        "status": 200,
+        "request": [],
+        "response": {
+            "success": true,
+            "message": "نسخهٔ برنامه بایگانی شد.",
+            "data": null,
+            "errors": null,
+            "request_id": "df375b03825308d8-7e15fad3"
+        }
+    },
+    "GET /api/v1/admin/app-releases": {
+        "status": 200,
+        "request": [],
+        "response": {
+            "success": true,
+            "message": "فهرست با موفقیت دریافت شد.",
+            "data": {
+                "items": [
+                    {
+                        "id": "11e6a0d5-b32e-432e-8bb1-d063fa91630c",
+                        "platform": "android",
+                        "version_name": "2.0.0",
+                        "build_number": 50,
+                        "min_supported_build": null,
+                        "is_mandatory": false,
+                        "title": null,
+                        "release_notes": "نسخه جدید",
+                        "download_url": "https://dl.example.com/a.apk",
+                        "file_size": null,
+                        "sha256": null,
+                        "published_at": "2026-12-11T10:57:51Z",
+                        "published": true,
+                        "archived_at": null,
+                        "created_at": "2026-12-11T10:57:51Z",
+                        "updated_at": "2026-12-11T10:57:51Z"
+                    }
+                ],
+                "pagination": {
+                    "page": 1,
+                    "per_page": 20,
+                    "total": 1,
+                    "total_pages": 1
+                }
+            },
+            "errors": null,
+            "request_id": "7da421cb37a6aa62-6fad3100"
+        }
+    },
+    "GET /api/v1/app/update": {
+        "status": 200,
+        "request": {
+            "platform": "android",
+            "build": "5"
+        },
+        "response": {
+            "success": true,
+            "message": "وضعیت به‌روزرسانی برنامه بررسی شد.",
+            "data": {
+                "update_available": false,
+                "mandatory": false,
+                "current_build": 5,
+                "latest": null,
+                "changelog": []
+            },
+            "errors": null,
+            "request_id": "aade13433f4c624c-d9d37048"
+        }
+    },
+    "PATCH /api/v1/admin/app-releases/{id}": {
+        "status": 200,
+        "request": {
+            "published": true
+        },
+        "response": {
+            "success": true,
+            "message": "نسخهٔ برنامه به‌روزرسانی شد.",
+            "data": {
+                "id": "618b20e8-fdc1-4300-89d4-8b47639f2c1a",
+                "platform": "android",
+                "version_name": "1.0.31",
+                "build_number": 31,
+                "min_supported_build": null,
+                "is_mandatory": true,
+                "title": null,
+                "release_notes": "رفع اشکال‌ها",
+                "download_url": "https://dl.example.com/killzone.apk",
+                "file_size": null,
+                "sha256": null,
+                "published_at": "2026-12-11T10:57:51Z",
+                "published": true,
+                "archived_at": null,
+                "created_at": "2026-12-11T10:57:51Z",
+                "updated_at": "2026-12-11T10:57:51Z"
+            },
+            "errors": null,
+            "request_id": "7290e97872f1860f-2bbdb40d"
+        }
+    },
+    "POST /api/v1/admin/app-releases": {
+        "status": 201,
+        "request": {
+            "build_number": 10,
+            "version_name": "1.0.10",
+            "release_notes": "رفع اشکال‌ها",
+            "download_url": "https://dl.example.com/killzone.apk"
+        },
+        "response": {
+            "success": true,
+            "message": "نسخهٔ جدید برنامه ثبت شد.",
+            "data": {
+                "id": "7767a8ac-cefb-49c9-a304-0b9d2afdb817",
+                "platform": "android",
+                "version_name": "1.0.10",
+                "build_number": 10,
+                "min_supported_build": null,
+                "is_mandatory": false,
+                "title": null,
+                "release_notes": "رفع اشکال‌ها",
+                "download_url": "https://dl.example.com/killzone.apk",
+                "file_size": null,
+                "sha256": null,
+                "published_at": "2026-12-11T10:57:51Z",
+                "published": true,
+                "archived_at": null,
+                "created_at": "2026-12-11T10:57:51Z",
+                "updated_at": "2026-12-11T10:57:51Z"
+            },
+            "errors": null,
+            "request_id": "2bfa2ca5884a6fff-8c61612d"
+        }
     }
 }

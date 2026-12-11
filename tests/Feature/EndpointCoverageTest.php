@@ -275,4 +275,16 @@ final class EndpointCoverageTest extends TestCase
         $f = $this->call('GET', "/api/v1/files/$id", [], $tok);
         $this->assertStatus(200, $f);
     }
+
+    public function testAppUpdateEndpoints(): void
+    {
+        [, $owner] = $this->createOwner();
+        $rel = $this->ok(201, 'POST', '/api/v1/admin/app-releases', ['version_name' => '1.1.0', 'build_number' => 2, 'is_mandatory' => true, 'release_notes' => 'نسخهٔ تازه', 'download_url' => 'https://dl.example.com/killzone-1.1.0.apk', 'file_size' => 41231872], $owner);
+        $this->assertNotEmpty($this->ok(200, 'GET', '/api/v1/admin/app-releases', [], $owner)['items']);
+        $this->ok(200, 'PATCH', "/api/v1/admin/app-releases/{$rel['id']}", ['title' => 'فصل جدید'], $owner);
+        $d = $this->ok(200, 'GET', '/api/v1/app/update?platform=android&build=1');
+        $this->assertTrue($d['update_available']);
+        $this->assertTrue($d['mandatory']);
+        $this->ok(200, 'DELETE', "/api/v1/admin/app-releases/{$rel['id']}", [], $owner);
+    }
 }

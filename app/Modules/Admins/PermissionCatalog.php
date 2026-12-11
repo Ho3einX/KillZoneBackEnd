@@ -39,6 +39,7 @@ final class PermissionCatalog
         'badges.grant' => ['badges', false],
         'banners.manage' => ['content', false],
         'announcements.manage' => ['content', false],
+        'app_releases.manage' => ['settings', false],
         'audit.view' => ['audit', false],
         'security.view' => ['audit', false],
         'settings.manage' => ['settings', false],

@@ -68,6 +68,530 @@
         }
     ],
     "paths": {
+        "/app/update": {
+            "get": {
+                "tags": [
+                    "System"
+                ],
+                "summary": "In-app updater: is a newer build than mine published, must I install it, and what changed. Public (works before sign-in…",
+                "description": "In-app updater: is a newer build than mine published, must I install it, and what changed. Public (works before sign-in) and not blocked by maintenance. `mandatory` is true when the newest build sets `min_supported_build` above my build, or when any skipped release is flagged `is_mandatory`; the client must then block use until it updates. `changelog` lists every skipped release, newest first (at most 20). The APK at `download_url` must be signed with the same key as the installed app so Android installs it over the old version, keeping the user's data; clients verify `sha256` before installing.\n\nAccess: Public (no token)",
+                "operationId": "get_app_update",
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "query",
+                        "required": false,
+                        "description": "android (default) | ios",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "build",
+                        "in": "query",
+                        "required": true,
+                        "description": "required int — the installed build number (Android versionCode)",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/DeviceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "وضعیت به‌روزرسانی برنامه بررسی شد.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "وضعیت به‌روزرسانی برنامه بررسی شد.",
+                                    "data": {
+                                        "update_available": false,
+                                        "mandatory": false,
+                                        "current_build": 5,
+                                        "latest": null,
+                                        "changelog": []
+                                    },
+                                    "errors": null,
+                                    "request_id": "aade13433f4c624c-d9d37048"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "- `validation_failed` — اطلاعات ارسال‌شده معتبر نیست. (`errors` = {field: [Persian messages]})",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "- `rate_limited` — تعداد درخواست‌ها بیش از حد مجاز است. لطفاً :seconds ثانیه دیگر تلاش کنید. (limiter `public`; `Retry-After` header)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/app-releases": {
+            "get": {
+                "tags": [
+                    "System"
+                ],
+                "summary": "All app releases, newest build first (app_releases.manage).",
+                "description": "All app releases, newest build first (app_releases.manage).\n\nAccess: Bearer token — Admin / Owner; permission `app_releases.manage` (Owner always allowed)",
+                "operationId": "get_admin_app_releases",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-permissions": [
+                    "app_releases.manage"
+                ],
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "query",
+                        "required": false,
+                        "description": "optional android|ios",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "optional int ≥1",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "description": "optional int 1–100",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/DeviceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "فهرست با موفقیت دریافت شد.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "فهرست با موفقیت دریافت شد.",
+                                    "data": {
+                                        "items": [
+                                            {
+                                                "id": "11e6a0d5-b32e-432e-8bb1-d063fa91630c",
+                                                "platform": "android",
+                                                "version_name": "2.0.0",
+                                                "build_number": 50,
+                                                "min_supported_build": null,
+                                                "is_mandatory": false,
+                                                "title": null,
+                                                "release_notes": "نسخه جدید",
+                                                "download_url": "https://dl.example.com/a.apk",
+                                                "file_size": null,
+                                                "sha256": null,
+                                                "published_at": "2026-12-11T10:57:51Z",
+                                                "published": true,
+                                                "archived_at": null,
+                                                "created_at": "2026-12-11T10:57:51Z",
+                                                "updated_at": "2026-12-11T10:57:51Z"
+                                            }
+                                        ],
+                                        "pagination": {
+                                            "page": 1,
+                                            "per_page": 20,
+                                            "total": 1,
+                                            "total_pages": 1
+                                        }
+                                    },
+                                    "errors": null,
+                                    "request_id": "7da421cb37a6aa62-6fad3100"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "- `unauthenticated` — برای دسترسی باید وارد حساب کاربری شوید. (also `token_expired`, `token_invalid`, `session_revoked`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "- `account_banned` — حساب کاربری شما مسدود شده است. (also `account_suspended`)\n- `must_change_password` — برای ادامه باید رمز عبور موقت خود را تغییر دهید. (admin with a temporary password)\n- `forbidden` — شما مجوز انجام این عملیات را ندارید. (missing permission)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "- `validation_failed` — اطلاعات ارسال‌شده معتبر نیست. (`errors` = {field: [Persian messages]})",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "System"
+                ],
+                "summary": "Publish a new app build (app_releases.manage). Upload the signed APK to your host or CDN first and give its https link.…",
+                "description": "Publish a new app build (app_releases.manage). Upload the signed APK to your host or CDN first and give its https link. Build numbers are unique per platform.\n\nAccess: Bearer token — Admin / Owner; permission `app_releases.manage` (Owner always allowed)",
+                "operationId": "post_admin_app_releases",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-permissions": [
+                    "app_releases.manage"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/DeviceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "platform": {
+                                        "description": "android (default) | ios"
+                                    },
+                                    "version_name": {
+                                        "description": "shown to users, e.g. 1.4.0"
+                                    },
+                                    "build_number": {
+                                        "description": "Android versionCode of the APK"
+                                    },
+                                    "min_supported_build": {
+                                        "description": "optional; installed builds below it must update (≤ build_number)"
+                                    },
+                                    "is_mandatory": {
+                                        "description": "default false; true forces everyone on an older build to update"
+                                    },
+                                    "release_notes": {
+                                        "description": "what changed, 2–5000 chars"
+                                    },
+                                    "download_url": {
+                                        "description": "https link to the signed APK"
+                                    },
+                                    "file_size": {
+                                        "description": "optional bytes, for the progress bar"
+                                    },
+                                    "sha256": {
+                                        "description": "optional hex SHA-256 of the APK; the app refuses a file that does not match"
+                                    },
+                                    "published": {
+                                        "description": "default true; false saves a draft clients do not see"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "نسخهٔ جدید برنامه ثبت شد.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "نسخهٔ جدید برنامه ثبت شد.",
+                                    "data": {
+                                        "id": "7767a8ac-cefb-49c9-a304-0b9d2afdb817",
+                                        "platform": "android",
+                                        "version_name": "1.0.10",
+                                        "build_number": 10,
+                                        "min_supported_build": null,
+                                        "is_mandatory": false,
+                                        "title": null,
+                                        "release_notes": "رفع اشکال‌ها",
+                                        "download_url": "https://dl.example.com/killzone.apk",
+                                        "file_size": null,
+                                        "sha256": null,
+                                        "published_at": "2026-12-11T10:57:51Z",
+                                        "published": true,
+                                        "archived_at": null,
+                                        "created_at": "2026-12-11T10:57:51Z",
+                                        "updated_at": "2026-12-11T10:57:51Z"
+                                    },
+                                    "errors": null,
+                                    "request_id": "2bfa2ca5884a6fff-8c61612d"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "- `unauthenticated` — برای دسترسی باید وارد حساب کاربری شوید. (also `token_expired`, `token_invalid`, `session_revoked`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "- `account_banned` — حساب کاربری شما مسدود شده است. (also `account_suspended`)\n- `must_change_password` — برای ادامه باید رمز عبور موقت خود را تغییر دهید. (admin with a temporary password)\n- `forbidden` — شما مجوز انجام این عملیات را ندارید. (missing permission)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "- `conflict` — نسخه‌ای با این شمارهٔ ساخت برای این سیستم‌عامل قبلاً ثبت شده است.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "- `validation_failed` — اطلاعات ارسال‌شده معتبر نیست. (`errors` = {field: [Persian messages]})",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/app-releases/{id}": {
+            "patch": {
+                "tags": [
+                    "System"
+                ],
+                "summary": "Edit a release (only sent fields change; platform and build_number are fixed).",
+                "description": "Edit a release (only sent fields change; platform and build_number are fixed).\n\nAccess: Bearer token — Admin / Owner; permission `app_releases.manage` (Owner always allowed)",
+                "operationId": "patch_admin_app_releases_id",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-permissions": [
+                    "app_releases.manage"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/DeviceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "published": {
+                                        "description": "false withdraws it from clients"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "نسخهٔ برنامه به‌روزرسانی شد.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "نسخهٔ برنامه به‌روزرسانی شد.",
+                                    "data": {
+                                        "id": "618b20e8-fdc1-4300-89d4-8b47639f2c1a",
+                                        "platform": "android",
+                                        "version_name": "1.0.31",
+                                        "build_number": 31,
+                                        "min_supported_build": null,
+                                        "is_mandatory": true,
+                                        "title": null,
+                                        "release_notes": "رفع اشکال‌ها",
+                                        "download_url": "https://dl.example.com/killzone.apk",
+                                        "file_size": null,
+                                        "sha256": null,
+                                        "published_at": "2026-12-11T10:57:51Z",
+                                        "published": true,
+                                        "archived_at": null,
+                                        "created_at": "2026-12-11T10:57:51Z",
+                                        "updated_at": "2026-12-11T10:57:51Z"
+                                    },
+                                    "errors": null,
+                                    "request_id": "7290e97872f1860f-2bbdb40d"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "- `unauthenticated` — برای دسترسی باید وارد حساب کاربری شوید. (also `token_expired`, `token_invalid`, `session_revoked`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "- `account_banned` — حساب کاربری شما مسدود شده است. (also `account_suspended`)\n- `must_change_password` — برای ادامه باید رمز عبور موقت خود را تغییر دهید. (admin with a temporary password)\n- `forbidden` — شما مجوز انجام این عملیات را ندارید. (missing permission)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "- `validation_failed` — اطلاعات ارسال‌شده معتبر نیست. (`errors` = {field: [Persian messages]})",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "System"
+                ],
+                "summary": "Archive a release (clients stop seeing it).",
+                "description": "Archive a release (clients stop seeing it).\n\nAccess: Bearer token — Admin / Owner; permission `app_releases.manage` (Owner always allowed)",
+                "operationId": "delete_admin_app_releases_id",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-permissions": [
+                    "app_releases.manage"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/DeviceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "نسخهٔ برنامه بایگانی شد.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "نسخهٔ برنامه بایگانی شد.",
+                                    "data": null,
+                                    "errors": null,
+                                    "request_id": "df375b03825308d8-7e15fad3"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "- `unauthenticated` — برای دسترسی باید وارد حساب کاربری شوید. (also `token_expired`, `token_invalid`, `session_revoked`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "- `account_banned` — حساب کاربری شما مسدود شده است. (also `account_suspended`)\n- `must_change_password` — برای ادامه باید رمز عبور موقت خود را تغییر دهید. (admin with a temporary password)\n- `forbidden` — شما مجوز انجام این عملیات را ندارید. (missing permission)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/system/health": {
             "get": {
                 "tags": [
