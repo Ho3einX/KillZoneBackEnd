@@ -135,6 +135,10 @@ final class TeamService
                 [$userId]
             );
             if ($max > 0 && $count >= $max) {
+                // One active team per user: deleting or leaving the current team frees the slot.
+                if ($max === 1) {
+                    throw ApiException::unprocessable('teams.active_team_exists');
+                }
                 throw ApiException::unprocessable('validation.max', ['field' => Lang::field('team_id'), 'max' => $max]);
             }
             $now = Clock::db();

@@ -111,7 +111,7 @@ return [
     ],
     'teams' => [
         'post_match_leave_policy' => 'immediate',    // immediate | leader_approval
-        'max_active_teams_per_user' => 5,
+        'max_active_teams_per_user' => 1,
     ],
     'seasons' => [
         'length_days' => 30,

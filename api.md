@@ -2787,7 +2787,7 @@ Owner: all runtime settings groups (secrets masked as ********).
         "teams": {
             "values": {
                 "post_match_leave_policy": "immediate",
-                "max_active_teams_per_user": 5
+                "max_active_teams_per_user": 1
             },
             "sensitive": false
         },
