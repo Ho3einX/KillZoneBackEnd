@@ -66,6 +66,48 @@ final class UserService
         return $this->me($userId);
     }
 
+    public function frames(int $userId): array
+    {
+        $u = $this->users->find($userId);
+        $score = (int) $u['score'];
+        $tiers = AvatarFrames::tiers();
+        $pos = AvatarFrames::tierPosition($score);
+        $unlocked = AvatarFrames::unlockedKeys($score);
+        $tier = fn (int $p) => ['order' => $p, 'name' => isset($tiers[$p - 1]) ? $tiers[$p - 1]['name'] : null, 'min_score' => isset($tiers[$p - 1]) ? (int) $tiers[$p - 1]['min_score'] : null];
+        return [
+            'choice' => $u['avatar_frame'] ?? null ?: AvatarFrames::AUTO,
+            'current' => AvatarFrames::forRow($u),
+            'tier' => $pos ? $tier($pos) : null,
+            'unlocked_count' => count($unlocked),
+            'items' => array_map(fn (array $f) => [
+                'key' => $f['key'],
+                'name' => $f['name'],
+                'animated' => $f['animated'],
+                'unlocked' => in_array($f['key'], $unlocked, true),
+                'unlock_tier' => $tier($f['unlock_tier']),
+            ], AvatarFrames::catalog()),
+        ];
+    }
+
+    public function setFrame(int $userId, string $frame): array
+    {
+        $u = $this->users->find($userId);
+        if ($frame !== AvatarFrames::AUTO && $frame !== AvatarFrames::NONE) {
+            if (!in_array($frame, array_column(AvatarFrames::catalog(), 'key'), true)) {
+                throw new \App\Core\ValidationException(['frame' => [__('users.frame_invalid')]]);
+            }
+            if (!in_array($frame, AvatarFrames::unlockedKeys((int) $u['score']), true)) {
+                throw ApiException::unprocessable('users.frame_locked', [], 'frame_locked');
+            }
+        }
+        $stored = $frame === AvatarFrames::AUTO ? null : $frame;
+        if (($u['avatar_frame'] ?? null) !== $stored) {
+            $this->users->update($userId, ['avatar_frame' => $stored, 'updated_at' => Clock::db()]);
+            $this->audit->log('users.frame_changed', 'user', $userId, ['avatar_frame' => $u['avatar_frame'] ?? null], ['avatar_frame' => $stored]);
+        }
+        return $this->frames($userId);
+    }
+
     public function publicProfile(string $publicId): array
     {
         $u = $this->users->findByPublicId($publicId);

@@ -34,6 +34,7 @@ final class PublicProfileService
             'id' => $u['public_id'],
             'display_name' => $u['display_name'],
             'avatar' => $u['avatar'],
+            'avatar_frame' => AvatarFrames::forRow($u),
             'codm_username' => $u['codm_username'],
         ];
         if (!empty($privacy['show_codm_uid'])) {

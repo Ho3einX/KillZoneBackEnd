@@ -122,6 +122,19 @@ final class SettingsValidator
                     }
                 }
                 return $v ? null : __('validation.required', ['field' => $field]);
+            case 'avatars.frames':
+                $seen = [];
+                foreach ($v as $f) {
+                    if (!is_array($f) || !is_string($f['key'] ?? null) || !preg_match('/^[a-z0-9_]{2,64}$/', $f['key'])
+                        || in_array($f['key'], ['auto', 'none'], true) || isset($seen[$f['key']])
+                        || !is_string($f['name'] ?? null) || trim($f['name']) === '' || mb_strlen($f['name']) > 64
+                        || !is_bool($f['animated'] ?? null)
+                        || !is_int($f['unlock_tier'] ?? null) || $f['unlock_tier'] < 1 || $f['unlock_tier'] > 50) {
+                        return __('validation.in', ['field' => $field]);
+                    }
+                    $seen[$f['key']] = true;
+                }
+                return null;
             case 'banners.allowed_external_hosts':
                 foreach ($v as $h) {
                     if (!is_string($h) || !preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/i', $h)) {

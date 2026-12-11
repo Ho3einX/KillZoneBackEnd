@@ -83,13 +83,13 @@ final class SeasonService
         $p = $tierId ? [$seasonId, $tierId] : [$seasonId];
         $data = Paginator::paginate(
             $this->db,
-            "SELECT a.*, u.public_id, u.display_name, u.avatar FROM season_archives a JOIN users u ON u.id = a.user_id WHERE $w",
+            "SELECT a.*, u.public_id, u.display_name, u.avatar, u.avatar_frame, u.score u_score FROM season_archives a JOIN users u ON u.id = a.user_id WHERE $w",
             "SELECT COUNT(*) FROM season_archives a WHERE $w",
             $p,
             'a.rank_tier_id IS NULL, a.score DESC, a.position_in_rank ASC',
             $page,
             $perPage,
-            fn ($r) => ['id' => $r['public_id'], 'display_name' => $r['display_name'], 'avatar' => $r['avatar'], 'score' => (int) $r['score'], 'rank_name' => $r['rank_name'], 'position_in_rank' => $r['position_in_rank'] !== null ? (int) $r['position_in_rank'] : null]
+            fn ($r) => ['id' => $r['public_id'], 'display_name' => $r['display_name'], 'avatar' => $r['avatar'], 'avatar_frame' => \App\Modules\Users\AvatarFrames::effective($r['avatar_frame'], (int) $r['u_score']), 'score' => (int) $r['score'], 'rank_name' => $r['rank_name'], 'position_in_rank' => $r['position_in_rank'] !== null ? (int) $r['position_in_rank'] : null]
         );
         return ['season' => self::present($s)] + $data;
     }

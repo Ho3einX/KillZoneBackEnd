@@ -110,6 +110,7 @@ final class RankService
                 $this->db->insert('rank_tiers', $t + ['sort_order' => $i + 1, 'created_at' => $now, 'updated_at' => $now]);
             }
             $after = array_map([self::class, 'presentTier'], $this->tiers());
+            \App\Modules\Users\AvatarFrames::reset();
             $this->audit->log('owner.rank_tiers_updated', 'rank_tiers', null, ['tiers' => $before], ['tiers' => $after]);
             return $after;
         });

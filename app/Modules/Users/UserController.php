@@ -53,6 +53,19 @@ final class UserController
         return Response::ok('users.avatar_updated', $this->users->setAvatar($r->auth->id, $v['avatar']));
     }
 
+    /** Frames catalog with the caller's unlock state, choice and the frame others see. */
+    public function frames(Request $r): Response
+    {
+        return Response::ok('common.fetched', $this->users->frames($r->auth->id));
+    }
+
+    /** Choose a frame: a catalog key the rank unlocks, `auto` or `none`. */
+    public function frame(Request $r): Response
+    {
+        $v = Validator::validate($r->all(), ['frame' => 'required|string|max:64']);
+        return Response::ok('users.frame_updated', $this->users->setFrame($r->auth->id, $v['frame']));
+    }
+
     public function myRestrictions(Request $r): Response
     {
         return Response::ok('common.list', ['items' => $this->restrictions->history($r->auth->id, false)]);

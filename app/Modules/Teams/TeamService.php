@@ -46,7 +46,7 @@ final class TeamService
     public function activeMembers(int $teamId): array
     {
         return $this->db->all(
-            "SELECT tm.*, u.public_id, u.display_name, u.avatar FROM team_members tm JOIN users u ON u.id = tm.user_id
+            "SELECT tm.*, u.public_id, u.display_name, u.avatar, u.avatar_frame, u.score FROM team_members tm JOIN users u ON u.id = tm.user_id
              WHERE tm.team_id = ? AND tm.status = 'active' ORDER BY tm.role = 'leader' DESC, tm.id",
             [$teamId]
         );
@@ -88,6 +88,7 @@ final class TeamService
                 'id' => $m['public_id'],
                 'display_name' => $m['display_name'],
                 'avatar' => $m['avatar'],
+                'avatar_frame' => \App\Modules\Users\AvatarFrames::forRow($m),
                 'role' => $m['role'],
                 'role_label' => Lang::label('team_role', $m['role']),
                 'joined_at' => Clock::iso($m['joined_at']),
@@ -198,13 +199,13 @@ final class TeamService
         $team = $this->findByPublicId($teamPublicId);
         $this->assertLeader($team, $leaderId);
         $rows = $this->db->all(
-            "SELECT r.*, u.public_id upid, u.display_name, u.avatar FROM team_join_requests r JOIN users u ON u.id = r.user_id
+            "SELECT r.*, u.public_id upid, u.display_name, u.avatar, u.avatar_frame, u.score u_score FROM team_join_requests r JOIN users u ON u.id = r.user_id
              WHERE r.team_id = ? AND r.status = 'pending' ORDER BY r.id",
             [$team['id']]
         );
         return array_map(fn ($r) => [
             'id' => (int) $r['id'],
-            'user' => ['id' => $r['upid'], 'display_name' => $r['display_name'], 'avatar' => $r['avatar']],
+            'user' => ['id' => $r['upid'], 'display_name' => $r['display_name'], 'avatar' => $r['avatar'], 'avatar_frame' => \App\Modules\Users\AvatarFrames::effective($r['avatar_frame'], (int) $r['u_score'])],
             'status' => $r['status'],
             'created_at' => Clock::iso($r['created_at']),
         ], $rows);

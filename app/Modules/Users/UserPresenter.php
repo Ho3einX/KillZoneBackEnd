@@ -21,6 +21,8 @@ final class UserPresenter
             'phone' => $u['phone'],
             'display_name' => $u['display_name'],
             'avatar' => $u['avatar'],
+            'avatar_frame' => AvatarFrames::forRow($u),
+            'avatar_frame_choice' => $u['avatar_frame'] ?? null ?: AvatarFrames::AUTO,
             'status' => $u['status'],
             'status_label' => Lang::label('account_status', $u['status']),
             'score' => (int) $u['score'],
@@ -47,6 +49,7 @@ final class UserPresenter
             'id' => $u['public_id'],
             'display_name' => $u['display_name'],
             'avatar' => $u['avatar'],
+            'avatar_frame' => AvatarFrames::forRow($u),
         ];
     }
 
@@ -62,6 +65,7 @@ final class UserPresenter
             'phone' => $u['phone'],
             'display_name' => $u['display_name'],
             'avatar' => $u['avatar'],
+            'avatar_frame' => AvatarFrames::forRow($u),
             'status' => $u['status'],
             'status_label' => Lang::label('account_status', $u['status']),
             'status_until' => Clock::iso($u['status_until']),

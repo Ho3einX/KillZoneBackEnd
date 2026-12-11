@@ -391,7 +391,7 @@ final class RoomService
             throw ApiException::notFound('rooms.not_found');
         }
         $rows = $this->db->all(
-            'SELECT s.slot_number, s.seat_number, s.user_id, u.public_id, u.display_name, u.avatar, rr.team_id
+            'SELECT s.slot_number, s.seat_number, s.user_id, u.public_id, u.display_name, u.avatar, u.avatar_frame, u.score, rr.team_id
              FROM room_slots s LEFT JOIN users u ON u.id = s.user_id LEFT JOIN room_registrations rr ON rr.id = s.registration_id
              WHERE s.room_id = ? ORDER BY s.slot_number, s.seat_number',
             [$room['id']]
@@ -410,7 +410,7 @@ final class RoomService
             $slots[$n]['seats'][] = [
                 'seat_number' => (int) $r['seat_number'],
                 'occupied' => $r['user_id'] !== null,
-                'player' => $r['user_id'] ? ['id' => $r['public_id'], 'display_name' => $r['display_name'], 'avatar' => $r['avatar']] : null,
+                'player' => $r['user_id'] ? ['id' => $r['public_id'], 'display_name' => $r['display_name'], 'avatar' => $r['avatar'], 'avatar_frame' => \App\Modules\Users\AvatarFrames::forRow($r)] : null,
                 'registered_with_team' => $r['team_id'] ? ($teams[(int) $r['team_id']] ?? null) : null,
             ];
         }

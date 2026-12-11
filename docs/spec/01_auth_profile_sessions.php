@@ -4,13 +4,13 @@
 // Keys: group, summary, body/query (field => rule & meaning), msg (Persian catalog key), status, data (example), errors, notes.
 
 $tokens = ['access_token' => 'eyJhbGciOiJIUzI1NiIs...', 'token_type' => 'Bearer', 'expires_in' => 900, 'access_expires_at' => '2026-12-06T10:15:00Z', 'refresh_token' => '6f1c...e2.Zk3...', 'session_id' => '6f1c9a52-8b1e-4c55-9a0e-3c2f1d0b7e21'];
-$user = ['id' => '9d6f3a1e-2b4c-4d8e-9f00-1a2b3c4d5e6f', 'email' => 'player@gmail.com', 'codm_uid' => '6789012345', 'codm_username' => 'Ghost', 'phone' => '09123456789', 'display_name' => 'گوست', 'avatar' => 'avatar_03', 'status' => 'active', 'status_label' => 'فعال', 'score' => 120, 'privacy' => ['show_codm_uid' => false, 'show_rank' => true, 'show_score' => true, 'show_badges' => true, 'show_matches' => true, 'show_join_date' => true], 'bank_card' => null, 'joined_at' => '2026-12-01T08:00:00Z'];
+$user = ['id' => '9d6f3a1e-2b4c-4d8e-9f00-1a2b3c4d5e6f', 'email' => 'player@gmail.com', 'codm_uid' => '6789012345', 'codm_username' => 'Ghost', 'phone' => '09123456789', 'display_name' => 'گوست', 'avatar' => 'avatar_03', 'avatar_frame' => 'bronze', 'avatar_frame_choice' => 'auto', 'status' => 'active', 'status_label' => 'فعال', 'score' => 120, 'privacy' => ['show_codm_uid' => false, 'show_rank' => true, 'show_score' => true, 'show_badges' => true, 'show_matches' => true, 'show_join_date' => true], 'bank_card' => null, 'joined_at' => '2026-12-01T08:00:00Z'];
 $device = ['device_name' => 'optional string ≤100 (e.g. "Pixel 8")', 'os' => 'optional string ≤30 (android)', 'os_version' => 'optional string ≤30 (Android version)', 'app_version' => 'optional string ≤30'];
 
 return [
     'GET /api/v1/system/health' => ['group' => 'System', 'summary' => 'Liveness probe.', 'msg' => 'common.health', 'data' => ['status' => 'ok', 'time' => '2026-12-06T10:00:00Z']],
     'GET /api/v1/system/info' => ['group' => 'System', 'summary' => 'Public, non-sensitive app information (name, modules, maintenance flag, approved avatar set, server time).', 'msg' => 'common.fetched',
-        'data' => ['name' => 'KILLZONE', 'display_timezone' => 'Asia/Tehran', 'currency' => 'toman', 'maintenance' => false, 'modules' => ['rooms' => true, 'teams' => true], 'avatars' => ['avatar_01', 'avatar_02'], 'server_time' => '2026-12-06T10:00:00Z']],
+        'data' => ['name' => 'KILLZONE', 'display_timezone' => 'Asia/Tehran', 'currency' => 'toman', 'maintenance' => false, 'modules' => ['rooms' => true, 'teams' => true], 'avatars' => ['avatar_01', 'avatar_02'], 'avatar_frames' => [['key' => 'bronze', 'name' => 'قاب برنزی', 'animated' => false, 'unlock_tier' => 2], ['key' => 'gold_blaze', 'name' => 'خورشید طلایی', 'animated' => true, 'unlock_tier' => 4]], 'server_time' => '2026-12-06T10:00:00Z']],
 
     // ---------------- Authentication ----------------
     'POST /api/v1/auth/otp/request' => ['group' => 'Authentication', 'summary' => 'Send a six-digit email OTP (registration and login). The response is identical whether or not the email is registered.',
@@ -55,10 +55,21 @@ return [
         'body' => ['show_codm_uid' => 'optional bool', 'show_rank' => 'optional bool', 'show_score' => 'optional bool', 'show_badges' => 'optional bool', 'show_matches' => 'optional bool', 'show_join_date' => 'optional bool'],
         'msg' => 'users.privacy_updated', 'data' => $user['privacy']],
     'PUT /api/v1/me/avatar' => ['group' => 'Profile', 'summary' => 'Select an avatar from the Owner-approved set.', 'body' => ['avatar' => 'required; one of settings avatars.allowed'], 'msg' => 'users.avatar_updated', 'data' => $user, 'errors' => ['422 validation_failed errors.validation — not an approved avatar']],
+    'GET /api/v1/me/frames' => ['group' => 'Profile', 'summary' => 'Avatar frame catalog with my unlock state. Frames unlock by rank tier position (unlock_tier.order, 1 = lowest tier); with the default tiers Wooden unlocks 0 frames, Bronze 1, Silver 2, Gold 4, Legend 6. choice is auto (best frame my rank unlocks), none, or a frame key; current is the frame everyone sees (null = no frame). Clients ship each frame as <key>.webp.', 'msg' => 'common.fetched',
+        'data' => ['choice' => 'auto', 'current' => 'gold_blaze', 'tier' => ['order' => 4, 'name' => 'طلا', 'min_score' => 800], 'unlocked_count' => 4, 'items' => [
+            ['key' => 'bronze', 'name' => 'قاب برنزی', 'animated' => false, 'unlocked' => true, 'unlock_tier' => ['order' => 2, 'name' => 'برنز', 'min_score' => 100]],
+            ['key' => 'legend_aurora', 'name' => 'شفق نئونی', 'animated' => true, 'unlocked' => false, 'unlock_tier' => ['order' => 5, 'name' => 'افسانه', 'min_score' => 1400]],
+        ]]],
+    'PUT /api/v1/me/frame' => ['group' => 'Profile', 'summary' => 'Choose my avatar frame: a frame key my rank unlocks, auto, or none. A chosen frame above my current tier is hidden (the automatic pick shows) until I climb back. Every user reference (avatar_frame) shows the result to other players.', 'body' => ['frame' => 'required; auto | none | a key from GET /me/frames'], 'msg' => 'users.frame_updated',
+        'data' => ['choice' => 'auto', 'current' => 'gold_blaze', 'tier' => ['order' => 4, 'name' => 'طلا', 'min_score' => 800], 'unlocked_count' => 4, 'items' => [
+            ['key' => 'bronze', 'name' => 'قاب برنزی', 'animated' => false, 'unlocked' => true, 'unlock_tier' => ['order' => 2, 'name' => 'برنز', 'min_score' => 100]],
+            ['key' => 'legend_aurora', 'name' => 'شفق نئونی', 'animated' => true, 'unlocked' => false, 'unlock_tier' => ['order' => 5, 'name' => 'افسانه', 'min_score' => 1400]],
+        ]],
+        'errors' => ['422 validation_failed errors.validation — unknown frame', '422 frame_locked users.frame_locked — my rank has not unlocked it']],
     'GET /api/v1/me/restrictions' => ['group' => 'Profile', 'summary' => 'Active capability restrictions on my account.', 'msg' => 'common.list',
         'data' => ['items' => [['id' => 4, 'type' => 'join_rooms', 'type_label' => 'ورود به اتاق‌ها', 'reason' => 'رفتار نامناسب', 'status' => 'active', 'status_label' => 'فعال', 'starts_at' => '2026-12-01T00:00:00Z', 'ends_at' => '2026-12-08T00:00:00Z']]]],
     'GET /api/v1/users/{id}/profile' => ['group' => 'Profile', 'summary' => 'Public profile by user public id. Privacy flags remove fields entirely; email, phone, bank details, IPs, sessions and security data are never included.', 'msg' => 'users.public_profile',
-        'data' => ['id' => '9d6f…', 'display_name' => 'گوست', 'avatar' => 'avatar_03', 'codm_username' => 'Ghost', 'score' => 450, 'joined_at' => '2026-12-01T08:00:00Z', 'rank' => ['id' => 3, 'name' => 'نقره', 'min_score' => 400, 'max_score' => 800], 'badges' => [['id' => 'a1…', 'name' => 'Champion']], 'matches' => ['completed_matches' => 12, 'recent' => []]],
+        'data' => ['id' => '9d6f…', 'display_name' => 'گوست', 'avatar' => 'avatar_03', 'avatar_frame' => 'silver', 'codm_username' => 'Ghost', 'score' => 450, 'joined_at' => '2026-12-01T08:00:00Z', 'rank' => ['id' => 3, 'name' => 'نقره', 'min_score' => 400, 'max_score' => 800], 'badges' => [['id' => 'a1…', 'name' => 'Champion']], 'matches' => ['completed_matches' => 12, 'recent' => []]],
         'errors' => ['404 not_found errors.not_found — unknown or banned user']],
 
     // ---------------- Sessions ----------------

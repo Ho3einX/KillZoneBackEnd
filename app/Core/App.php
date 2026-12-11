@@ -57,6 +57,11 @@ final class App
             };
         });
 
+        \App\Modules\Users\AvatarFrames::$loader = static fn () => [
+            $c->get(Database::class)->all('SELECT name, sort_order, min_score, max_score FROM rank_tiers ORDER BY min_score'),
+            (array) $c->get(\App\Services\SettingsService::class)->get('avatars.frames', []),
+        ];
+
         $this->router = new Router();
         $router = $this->router;
         foreach (glob(KZ_ROOT . '/app/Modules/*/routes.php') ?: [] as $file) {
@@ -75,6 +80,7 @@ final class App
         RequestId::set($request->requestId);
         $ctx = $this->container->get(RequestContext::class);
         $ctx->reset();
+        \App\Modules\Users\AvatarFrames::reset();
         $ctx->requestId = $request->requestId;
         $request->setIp($this->container->get(TrustedProxies::class)->clientIp($request));
         $ctx->ip = $request->ip();

@@ -11,6 +11,8 @@ return static function (Router $r): void {
         $r->patch('/me', [UserController::class, 'updateMe']);
         $r->put('/me/privacy', [UserController::class, 'privacy']);
         $r->put('/me/avatar', [UserController::class, 'avatar']);
+        $r->get('/me/frames', [UserController::class, 'frames']);
+        $r->put('/me/frame', [UserController::class, 'frame']);
         $r->get('/me/restrictions', [UserController::class, 'myRestrictions']);
     });
     $r->get('/api/v1/users/{id}/profile', [UserController::class, 'publicProfile'], ['auth:user,admin,owner', 'maintenance', 'rate:public']);

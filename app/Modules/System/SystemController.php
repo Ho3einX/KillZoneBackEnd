@@ -33,6 +33,7 @@ final class SystemController
             'maintenance' => $this->settings->bool('maintenance.enabled'),
             'modules' => $modules,
             'avatars' => $this->settings->get('avatars.allowed'),
+            'avatar_frames' => array_map(fn ($f) => ['key' => $f['key'], 'name' => $f['name'] ?? $f['key'], 'animated' => (bool) ($f['animated'] ?? false), 'unlock_tier' => (int) ($f['unlock_tier'] ?? 1)], array_values(array_filter((array) $this->settings->get('avatars.frames', []), 'is_array'))),
             'server_time' => Clock::now()->format('Y-m-d\TH:i:s\Z'),
         ]);
     }

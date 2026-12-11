@@ -152,6 +152,17 @@ return [
             'avatar_01', 'avatar_02', 'avatar_03', 'avatar_04', 'avatar_05', 'avatar_06',
             'avatar_07', 'avatar_08', 'avatar_09', 'avatar_10', 'avatar_11', 'avatar_12',
         ],
+        // Rank-gated avatar frames. unlock_tier = rank tier position (1 = lowest,
+        // e.g. 1 جام چوبی, 2 برنز, 3 نقره, 4 طلا, 5 افسانه). With the default tiers:
+        // Wooden 0 frames, Bronze 1, Silver 2, Gold 4, Legend 6.
+        'frames' => [
+            ['key' => 'bronze', 'name' => 'قاب برنزی', 'animated' => false, 'unlock_tier' => 2],
+            ['key' => 'silver', 'name' => 'بال نقره‌ای', 'animated' => false, 'unlock_tier' => 3],
+            ['key' => 'gold_crown', 'name' => 'تاج طلایی', 'animated' => false, 'unlock_tier' => 4],
+            ['key' => 'gold_blaze', 'name' => 'خورشید طلایی', 'animated' => true, 'unlock_tier' => 4],
+            ['key' => 'legend_inferno', 'name' => 'دوزخ', 'animated' => true, 'unlock_tier' => 5],
+            ['key' => 'legend_aurora', 'name' => 'شفق نئونی', 'animated' => true, 'unlock_tier' => 5],
+        ],
     ],
     'privacy' => [
         'defaults' => [

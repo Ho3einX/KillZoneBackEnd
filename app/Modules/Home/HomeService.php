@@ -59,6 +59,7 @@ final class HomeService
                 'id' => $u['public_id'],
                 'display_name' => $u['display_name'],
                 'avatar' => $u['avatar'],
+                'avatar_frame' => \App\Modules\Users\AvatarFrames::forRow($u),
                 'score' => (int) $u['score'],
                 'rank' => $rank['tier'],
                 'position_in_rank' => $rank['position_in_tier'],

@@ -133,6 +133,7 @@ final class SettingsService
             [$group, $json, $actorId, Clock::db()]
         );
         $this->cache = null;
+        \App\Modules\Users\AvatarFrames::reset();
     }
 
     public function flush(): void

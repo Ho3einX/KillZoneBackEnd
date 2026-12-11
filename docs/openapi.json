@@ -1767,6 +1767,258 @@
                 }
             }
         },
+        "/me/frames": {
+            "get": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Avatar frame catalog with my unlock state. Frames unlock by rank tier position (unlock_tier.order, 1 = lowest tier); wi…",
+                "description": "Avatar frame catalog with my unlock state. Frames unlock by rank tier position (unlock_tier.order, 1 = lowest tier); with the default tiers Wooden unlocks 0 frames, Bronze 1, Silver 2, Gold 4, Legend 6. choice is auto (best frame my rank unlocks), none, or a frame key; current is the frame everyone sees (null = no frame). Clients ship each frame as <key>.webp.\n\nAccess: Bearer token — User",
+                "operationId": "get_me_frames",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/DeviceId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "اطلاعات با موفقیت دریافت شد.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "اطلاعات با موفقیت دریافت شد.",
+                                    "data": {
+                                        "choice": "auto",
+                                        "current": "gold_blaze",
+                                        "tier": {
+                                            "order": 4,
+                                            "name": "طلا",
+                                            "min_score": 800
+                                        },
+                                        "unlocked_count": 4,
+                                        "items": [
+                                            {
+                                                "key": "bronze",
+                                                "name": "قاب برنزی",
+                                                "animated": false,
+                                                "unlocked": true,
+                                                "unlock_tier": {
+                                                    "order": 2,
+                                                    "name": "برنز",
+                                                    "min_score": 100
+                                                }
+                                            },
+                                            {
+                                                "key": "legend_aurora",
+                                                "name": "شفق نئونی",
+                                                "animated": true,
+                                                "unlocked": false,
+                                                "unlock_tier": {
+                                                    "order": 5,
+                                                    "name": "افسانه",
+                                                    "min_score": 1400
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "errors": null,
+                                    "request_id": "f50561a3aa869f17-ae118fdf"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "- `unauthenticated` — برای دسترسی باید وارد حساب کاربری شوید. (also `token_expired`, `token_invalid`, `session_revoked`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "- `account_banned` — حساب کاربری شما مسدود شده است. (also `account_suspended`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "- `rate_limited` — تعداد درخواست‌ها بیش از حد مجاز است. لطفاً :seconds ثانیه دیگر تلاش کنید. (limiter `public`; `Retry-After` header)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "- `maintenance` — سامانه در حال به‌روزرسانی است. لطفاً بعداً مراجعه کنید.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/frame": {
+            "put": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Choose my avatar frame: a frame key my rank unlocks, auto, or none. A chosen frame above my current tier is hidden (the…",
+                "description": "Choose my avatar frame: a frame key my rank unlocks, auto, or none. A chosen frame above my current tier is hidden (the automatic pick shows) until I climb back. Every user reference (avatar_frame) shows the result to other players.\n\nAccess: Bearer token — User",
+                "operationId": "put_me_frame",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/DeviceId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "frame": {
+                                        "description": "required; auto | none | a key from GET /me/frames"
+                                    }
+                                },
+                                "required": [
+                                    "frame"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "قاب آواتار تغییر کرد.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "قاب آواتار تغییر کرد.",
+                                    "data": {
+                                        "choice": "auto",
+                                        "current": "gold_blaze",
+                                        "tier": {
+                                            "order": 4,
+                                            "name": "طلا",
+                                            "min_score": 800
+                                        },
+                                        "unlocked_count": 4,
+                                        "items": [
+                                            {
+                                                "key": "bronze",
+                                                "name": "قاب برنزی",
+                                                "animated": false,
+                                                "unlocked": true,
+                                                "unlock_tier": {
+                                                    "order": 2,
+                                                    "name": "برنز",
+                                                    "min_score": 100
+                                                }
+                                            },
+                                            {
+                                                "key": "legend_aurora",
+                                                "name": "شفق نئونی",
+                                                "animated": true,
+                                                "unlocked": false,
+                                                "unlock_tier": {
+                                                    "order": 5,
+                                                    "name": "افسانه",
+                                                    "min_score": 1400
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "errors": null,
+                                    "request_id": "f50561a3aa869f17-ae118fdf"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "- `unauthenticated` — برای دسترسی باید وارد حساب کاربری شوید. (also `token_expired`, `token_invalid`, `session_revoked`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "- `account_banned` — حساب کاربری شما مسدود شده است. (also `account_suspended`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "- `validation_failed` — اطلاعات ارسال‌شده معتبر نیست. (unknown frame)\n- `frame_locked` — این قاب هنوز برای رتبهٔ شما باز نشده است. (my rank has not unlocked it)\n- `validation_failed` — اطلاعات ارسال‌شده معتبر نیست. (`errors` = {field: [Persian messages]})",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "- `rate_limited` — تعداد درخواست‌ها بیش از حد مجاز است. لطفاً :seconds ثانیه دیگر تلاش کنید. (limiter `public`; `Retry-After` header)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "- `maintenance` — سامانه در حال به‌روزرسانی است. لطفاً بعداً مراجعه کنید.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/me/restrictions": {
             "get": {
                 "tags": [
